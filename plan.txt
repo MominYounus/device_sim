@@ -1,0 +1,176 @@
+EMBEDDED-DEVICE NETWORK SIMULATOR — PROJECT PLAN
+
+Project goal:
+Build a Linux command-line program in C that manages devices, their
+hierarchy, and their communication links.
+
+The tree represents device ownership:
+controller -> hub -> sensor
+
+The graph represents communication connections between devices.
+
+
+PHASE 1 — SET UP AND DEFINE THE SCOPE
+
+1. Create a project directory and a Makefile.
+2. Decide that each device has:
+   - A unique integer ID
+   - A name
+   - A parent device ID, if it has one
+3. Set up this command list:
+
+   ADD_DEVICE <id> <name>
+   LIST_DEVICES
+   FIND_DEVICE <id>
+   SET_PARENT <child_id> <parent_id>
+   CONNECT <id1> <id2>
+   DISCONNECT <id1> <id2>
+   SHOW_DEVICE <id>
+   SHOW_TREE
+   BFS <start_id> <destination_id>
+   DFS <start_id>
+   QUIT
+
+Done when:
+The program builds and accepts commands, even if most commands are not
+implemented yet.
+
+
+PHASE 2 — CREATE DEVICES AND USE A LINKED LIST
+
+1. Define a Device struct.
+2. Store devices in a linked list.
+3. Implement ADD_DEVICE and LIST_DEVICES.
+4. Reject duplicate IDs and invalid input.
+5. Free allocated memory when the program exits.
+
+Done when:
+You can add and list several devices, and duplicate IDs are handled
+without crashing.
+
+
+PHASE 3 — ADD THE HASH MAP
+
+1. Implement a hash map from device ID to Device pointer.
+2. Add new devices to both the linked list and the hash map.
+3. Implement FIND_DEVICE.
+4. Handle hash collisions.
+5. Handle searches for IDs that do not exist.
+
+Done when:
+Finding a device by ID works, including when two IDs land in the same
+hash bucket.
+
+
+PHASE 4 — BUILD THE DEVICE HIERARCHY TREE
+
+1. Add a parent-child relationship to devices.
+2. Implement SET_PARENT.
+3. Prevent a device from becoming its own parent.
+4. Prevent hierarchy cycles. For example, a parent cannot become a child
+   of its own descendant.
+5. Implement SHOW_TREE to print the hierarchy.
+
+Done when:
+You can display a hierarchy such as controller -> hub -> sensor, and
+invalid parent relationships are rejected.
+
+
+PHASE 5 — BUILD THE COMMUNICATION GRAPH
+
+1. Give each device a linked list of neighboring devices.
+2. Implement CONNECT and DISCONNECT.
+3. Make connections bidirectional.
+4. Prevent duplicate connections.
+5. Reject connections to nonexistent devices.
+6. Implement SHOW_DEVICE to display a device and its neighbors.
+
+Done when:
+Devices can be connected and disconnected, and each connection appears
+from both ends.
+
+
+PHASE 6 — IMPLEMENT BFS WITH A QUEUE
+
+1. Implement a queue.
+2. Track which devices have been visited.
+3. Use BFS to explore connections from a starting device.
+4. Store each visited device's predecessor so a route can be reconstructed.
+5. Implement BFS <start_id> <destination_id>.
+
+Done when:
+BFS prints a shortest route by number of links, or reports that no route
+exists.
+
+
+PHASE 7 — IMPLEMENT DFS WITH A STACK
+
+1. Implement a stack.
+2. Use it to explore the graph iteratively.
+3. Track visited devices so the search does not loop.
+4. Implement DFS <start_id> to list all reachable devices.
+
+Done when:
+DFS explores the reachable part of the network without recursion or
+getting stuck in cycles.
+
+
+PHASE 8 — TEST, HARDEN, AND CLEAN UP
+
+Test these cases:
+
+- Empty network
+- One device
+- Duplicate device ID
+- Unknown device ID
+- Duplicate connection
+- Disconnected devices
+- A cycle in the graph
+- A route that exists
+- A route that does not exist
+- Invalid tree parent assignment
+
+Then:
+
+1. Check every memory allocation and handle allocation failures.
+2. Free the graph, tree, hash map, and device list at exit.
+3. Split the code into .c and .h files.
+4. Add a README with build instructions, commands, and example output.
+5. Compile with warnings enabled, for example:
+   -Wall -Wextra -g
+
+Done when:
+The project builds cleanly, handles invalid input safely, and the
+documented examples work.
+
+
+SUGGESTED BUILD ORDER
+
+1. Linked list
+2. Hash map
+3. Hierarchy tree
+4. Graph
+5. Queue and BFS
+6. Stack and DFS
+7. Testing and cleanup
+
+
+PROJECT STRUCTURE
+
+device_sim/
+    main.c
+    device.c
+    device.h
+    hashmap.c
+    hashmap.h
+    graph.c
+    graph.h
+    tree.c
+    tree.h
+    queue.c
+    queue.h
+    stack.c
+    stack.h
+    Makefile
+    README.txt
+

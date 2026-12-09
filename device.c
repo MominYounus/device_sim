@@ -1,0 +1,263 @@
+#include "device.h"
+#include "hash.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const command_t commands[] = {
+	{"help",        cmd_help,        "help"},
+	{"add_device",  cmd_add_device,  "add_device <id> <name>"},
+	{"list_device", cmd_list_device, "list_device"},
+	{"find_device", cmd_find_device, "find_device <id>"},
+	{"set_parent",  cmd_set_parent,  "set_parent <child_id> <parent_id>"},
+	{"connect",     cmd_connect,     "connect <id1> <id2>"},
+	{"disconnect",  cmd_disconnect,  "disconnect <id1> <id2>"},
+	{"show_device", cmd_show_device, "show_device <id>"},
+	{"show_tree",   cmd_show_tree,   "show_tree"},
+	{"bfs",         cmd_bfs,         "bfs <start_id> <destination_id>"},
+	{"dfs",         cmd_dfs,         "dfs <start_id>"},
+	{"quit",        cmd_quit,        "quit"}
+};
+
+static const size_t n_commands = sizeof commands / sizeof commands[0];
+
+int find_duplicate(const struct device *dev, unsigned id)
+{
+	const struct device *curr;
+	curr = dev;
+
+	while (curr) {
+		if (curr->id == id)
+			return 1;
+		curr = curr->next;
+	}
+	return 0;
+}
+
+char *dup_str(const char *s)
+{
+	size_t n = strlen(s) + 1;
+	char *p = malloc(n);
+	if (p)
+		memcpy(p, s, n);
+	return p;
+}
+
+void fflush_scanf(void)
+{
+	int c;
+	while ((c = getchar()) != '\n' && c != EOF)
+		;
+}
+
+void run_command(struct device **dev, const char *line)
+{
+	char *argv[MAX_ARG];
+	char name[MAX_CHAR];
+	int argc = 0;
+	char *tok;
+	size_t i;
+
+	strcpy(name, line);
+
+	for (tok = strtok(name, " \t\n"); tok && argc < MAX_ARG;
+					  tok = strtok(NULL, " \t\n"))
+		argv[argc++] = tok;
+
+	if (argc == 0)
+		return;
+
+	for (i = 0; i < n_commands; ++i)
+		if (strcmp(argv[0], commands[i].name) == 0) {
+			commands[i].handler(dev, argc, argv);
+			return;
+		}
+	printf("\nunkown command: %s\n", argv[0]);
+}
+
+void cmd_help(struct device **dev, int argc, char **argv)
+{
+	size_t i;
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+
+	printf("\ncommands: <useage>\n");
+	for (i = 0; i < n_commands; ++i)
+		printf("%s: %s\n", commands[i].name, commands[i].usage);
+}
+
+void cmd_add_device(struct device **dev, int argc, char **argv)
+{
+	/*
+	  argv[0] = Command Name
+	  argv[1] = Device ID
+	  argv[2] = Device Name
+	 */
+
+	struct device *new_dev;
+	long id;
+	
+	if (argc < 3) {
+		printf("\nUsage: add_device <id> <name>");
+		return;
+	}
+
+	id = strtol(argv[1], NULL, 10);
+	
+	new_dev = (struct device *)malloc(sizeof(struct device));
+	if (!new_dev) {
+		perror("");
+		return;
+	}
+
+	new_dev->device_name = dup_str(argv[2]);
+	if (!new_dev->device_name) {
+		perror("");
+		free(new_dev);
+		return;
+	}
+
+	if (find_duplicate(*dev, (unsigned)id)) {
+		printf("\nERROR: Found Duplicate ID\n");
+		printf("WARNING: Duplicate ID's Are Not Allowed\n");
+		free(new_dev->device_name);
+		free(new_dev);
+		return;
+	}
+
+	new_dev->id = (unsigned)id;
+	strcpy(new_dev->device_name, argv[2]);
+	new_dev->parent_id = NOPARENT;
+	new_dev->next = *dev;
+	*dev = new_dev;
+
+	hash_add_device(new_dev);
+}
+
+void cmd_list_device(struct device **dev, int argc, char **argv)
+{
+	const struct device *curr = *dev;
+
+	(void)argc;
+	(void)argv;
+
+	if (!(*dev)) {
+		printf("EMPTY\n");
+		return;
+	}
+
+	printf("\nDEVICE NAME \t\t DEVICE ID \t DEVICE PARENT ID (0 == "
+		"INDEPENDENT)\n");
+	while (curr) {
+		printf("%-25s %-20u %-20u\n", curr->device_name, curr->id,
+		       curr->parent_id);
+		curr = curr->next;
+	}
+	printf("\n");
+	
+	printf("===HASHMAP LIST===\n");
+	hash_display_device();
+	printf("==================\n");
+	printf("==================\n");
+}
+
+void cmd_find_device(struct device **dev, int argc, char **argv)
+{
+	const struct device *device_hash;
+	unsigned id;
+	device_hash = 0x0;
+	id = (unsigned)atoi(argv[1]);
+	(void)*dev;
+	(void)argc;
+
+	if (atoi(argv[1]) < 0) {
+		printf("\nERROR: Inavlid ID\n");
+		return;
+	}
+	
+	device_hash = hash_search(id);
+
+	if(!device_hash) {
+		printf("\nWARNING: %u No Such Device\n", id);
+		return;
+	}
+	
+	printf("Found Device\n");
+	printf("Device Name:      %s\n", device_hash->device_name);
+	printf("Device ID:        %u\n", device_hash->id);
+	printf("Device Parent ID: %u\n\n", device_hash->parent_id);
+}
+
+void cmd_set_parent(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_connect(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_disconnect(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_show_device(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_show_tree(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_bfs(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_dfs(struct device **dev, int argc, char **argv)
+{
+	(void)*dev;
+	(void)argc;
+	(void)argv;
+}
+
+void cmd_quit(struct device **dev, int argc, char **argv)
+{
+	struct device *curr;
+	struct device *next;
+	(void)argc;
+	(void)argv;
+	(void)next;
+
+	curr = *dev;
+	while (curr) {
+		next = curr;
+		curr = curr->next;
+		free(next->device_name);
+		free(next);
+	}
+	*dev = 0x0;
+
+	hash_free();
+
+	printf("Exiting...\n");
+	exit(EXIT_SUCCESS);
+}
