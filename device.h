@@ -1,7 +1,7 @@
 #ifndef DEVICE_H
 #define DEVICE_H
 #define SIZE 20
-#define NOPARENT 0
+#define NOPARENT -1
 #define MAX_ARG 10
 #define MAX_CHAR 100
 #include <stdbool.h>
@@ -9,7 +9,7 @@
 struct device {
 	unsigned id;
 	char *device_name;
-	unsigned parent_id;
+	int parent_id;
 	struct device *next;
 };
 

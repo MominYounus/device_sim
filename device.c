@@ -100,7 +100,7 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 	long id;
 	
 	if (argc < 3) {
-		printf("\nUsage: add_device <id> <name>");
+		printf("\nUsage: add_device <id> <name>\n");
 		return;
 	}
 
@@ -148,19 +148,21 @@ void cmd_list_device(struct device **dev, int argc, char **argv)
 		return;
 	}
 
-	printf("\nDEVICE NAME \t\t DEVICE ID \t DEVICE PARENT ID (0 == "
-		"INDEPENDENT)\n");
+	printf("\nDEVICE NAME \t\t DEVICE ID \t DEVICE PARENT ID\n");
 	while (curr) {
-		printf("%-25s %-20u %-20u\n", curr->device_name, curr->id,
-		       curr->parent_id);
+		printf("%-25s %-20u ", curr->device_name, curr->id);
+		if (curr->parent_id >= 0)
+			printf("%-20d\n", curr->parent_id);
+		else
+			printf("%-20s\n", "NOPARENT");
 		curr = curr->next;
 	}
 	printf("\n");
 	
-	printf("===HASHMAP LIST===\n");
-	hash_display_device();
-	printf("==================\n");
-	printf("==================\n");
+	/* printf("===HASHMAP LIST===\n"); */
+	/* hash_display_device(); */
+	/* printf("==================\n"); */
+	/* printf("==================\n"); */
 }
 
 void cmd_find_device(struct device **dev, int argc, char **argv)
@@ -192,9 +194,36 @@ void cmd_find_device(struct device **dev, int argc, char **argv)
 
 void cmd_set_parent(struct device **dev, int argc, char **argv)
 {
+	struct device *curr;
+	unsigned child_id;
+	int parent_id;
+
 	(void)*dev;
 	(void)argc;
-	(void)argv;
+	
+	/* argv[1] = child id
+	   argv[2] = parent id */
+
+	child_id = (unsigned)atoi(argv[1]);
+	parent_id = atoi(argv[2]);
+
+	if (!(curr = hash_search(child_id))) {
+		printf("\nERROR: No such child ID\n");
+		return;
+	}
+	
+	else if (parent_id < 0 ||
+	    hash_search(parent_id)) {
+		printf("\nERROR: No such parent ID\n");
+		return;
+	}
+
+	else if ((unsigned)parent_id == child_id) {
+		printf("\nERROR: Both parent ID and child ID are same\n");
+		return;
+	}
+	
+	curr->parent_id = parent_id;
 }
 
 void cmd_connect(struct device **dev, int argc, char **argv)

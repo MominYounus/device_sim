@@ -104,8 +104,11 @@ void hash_display_device(void)
 			printf("Device Name:      %s\n",
 			       curr->dev_next->device_name);
 			printf("Device ID:        %u\n", curr->dev_next->id);
-			printf("Device Parent ID: %u\n\n",
-			       curr->dev_next->parent_id);
+			if (curr->dev_next->parent_id >= 0)
+				printf("Device Parent ID: %d\n\n",
+				       curr->dev_next->parent_id);
+			else
+				printf("Device Parent ID: NOPARENT\n");
 		}
 	}
 }
