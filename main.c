@@ -9,11 +9,11 @@
 
 int main(void)
 {
-	struct device *dev = 0x0;
+	struct device *dev;
 	char line[MAX_LINE];
-
+  
 	hash_init();
-
+	
 	while (true) {
 		printf("$: ");
 		if (!fgets(line, MAX_LINE, stdin))

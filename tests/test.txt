@@ -5,20 +5,18 @@ add_device 3 dev3
 add_device 4 dev4
 add_device 5 dev5
 add_device 6 dev6
-add_device 11 dev11
-add_device 12 dev12
-add_device 13 dev13
-add_device 14 dev14
-add_device 15 dev15
-add_device 16 dev16
-add_device 16 dev16
-add_device 22 dev22
-add_device 23 dev23
+add_device 7 dev7
+add_device 8 dev8
 list_device
-find_device 1
-find_device 6
-find_device 15
-find_device 16
-find_device 8
-find_device 10
+set_parent 1 4
+set_parent 2 1
+set_parent 3 1
+set_parent 5 1
+set_parent 1 5
+set_parent 6 2
+set_parent 7 6
+set_parent 1 6
+set_parent 4 7
+list_device
+set_parent 1 0
 quit

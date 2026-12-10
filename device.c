@@ -1,5 +1,6 @@
 #include "device.h"
 #include "hash.h"
+#include "tree.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -104,7 +105,16 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 		return;
 	}
 
-	id = strtol(argv[1], NULL, 10);
+	if ((id = strtol(argv[1], NULL, 10)) == 10) {
+		printf("\nERROR: 0 is Reversed For root\n");
+		return;
+	}
+
+	if (find_duplicate(*dev, (unsigned)id)) {
+		printf("\nERROR: Found Duplicate ID\n");
+		printf("WARNING: Duplicate ID's Are Not Allowed\n");
+		return;
+	}
 	
 	new_dev = (struct device *)malloc(sizeof(struct device));
 	if (!new_dev) {
@@ -115,14 +125,6 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 	new_dev->device_name = dup_str(argv[2]);
 	if (!new_dev->device_name) {
 		perror("");
-		free(new_dev);
-		return;
-	}
-
-	if (find_duplicate(*dev, (unsigned)id)) {
-		printf("\nERROR: Found Duplicate ID\n");
-		printf("WARNING: Duplicate ID's Are Not Allowed\n");
-		free(new_dev->device_name);
 		free(new_dev);
 		return;
 	}
@@ -194,7 +196,8 @@ void cmd_find_device(struct device **dev, int argc, char **argv)
 
 void cmd_set_parent(struct device **dev, int argc, char **argv)
 {
-	struct device *curr;
+	struct device *parent;
+	struct device *child;
 	unsigned child_id;
 	int parent_id;
 
@@ -207,13 +210,13 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 	child_id = (unsigned)atoi(argv[1]);
 	parent_id = atoi(argv[2]);
 
-	if (!(curr = hash_search(child_id))) {
+	if (!hash_search(child_id)) {
 		printf("\nERROR: No such child ID\n");
 		return;
 	}
 	
 	else if (parent_id < 0 ||
-	    hash_search(parent_id)) {
+		 !(parent = hash_search(parent_id))) {
 		printf("\nERROR: No such parent ID\n");
 		return;
 	}
@@ -222,8 +225,19 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 		printf("\nERROR: Both parent ID and child ID are same\n");
 		return;
 	}
-	
-	curr->parent_id = parent_id;
+
+	else if (parent_id == (child = hash_search(child_id))->parent_id) {
+		printf("\nERROR: Parent is already set\n");
+		return;
+	}
+		
+	else if (detect_cycle(parent_id, child_id)) {
+		printf("\nERROR: Hierarchy Cycle Detected\n");
+		printf("A parent can't become a child of it's own descendent\n");
+		return;
+	}
+	else 
+		child->parent_id = parent->id;	
 }
 
 void cmd_connect(struct device **dev, int argc, char **argv)
