@@ -1,6 +1,5 @@
 #ifndef DEVICE_H
 #define DEVICE_H
-#define SIZE 20
 #define NOPARENT -1
 #define MAX_ARG 10
 #define MAX_CHAR 100

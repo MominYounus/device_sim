@@ -48,3 +48,30 @@ int detect_cycle(int parent_id, unsigned child_id)
 
 	return detect_cycle(curr->parent_id, child_id);
 }
+
+void print_tree(struct device *dev, int parent_id, int indent)
+{
+	struct device *curr;
+	int i;
+	curr = dev;
+	
+	while (curr) {
+		if (curr->parent_id == parent_id) {
+
+			for (i = 0; i < indent; ++i)
+				printf(" ");
+			
+			if (curr->parent_id == NOPARENT)
+				printf("[%s]------>NOPARENT\n", curr->device_name);
+			else
+				printf("[%s]\n", curr->device_name);
+			
+			for (i = 0; i < indent; ++i)
+				printf(" ");
+			printf("    |\n");
+
+			print_tree(dev, curr->id, indent + 4);
+		}
+		curr = curr->next;
+	}
+}

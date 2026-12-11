@@ -31,9 +31,9 @@ COV_DIR := build/coverage
         format check-format test coverage check clean help
 
 all: $(BIN)
-	@echo '============================='
-	@echo 'MAXIMUM NUMBER OF DEVICE: 10'
-	@echo '============================='
+	@echo '==============================='
+	@echo '  	BUILD COMPLETED'
+	@echo '==============================='
 
 $(BIN): $(OBJ)
 	$(CC) $(CFLAGS) $(MODE_CFLAGS) $(LDFLAGS) -o $@ $(OBJ)

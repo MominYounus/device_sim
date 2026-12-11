@@ -43,7 +43,7 @@ void hash_delete_device(struct device *dev)
 	struct device *temp;
 	int i;
 
-	for (i = 0; i < SIZE; ++i) {
+	for (i = 0; i < HASH_SIZE; ++i) {
 		curr = hash_search(dev->id);
 		if (!curr) {
 			printf("ERROR: No Device Found\n");

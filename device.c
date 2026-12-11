@@ -237,7 +237,7 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 		return;
 	}
 	else 
-		child->parent_id = parent->id;	
+		child->parent_id = parent->id;
 }
 
 void cmd_connect(struct device **dev, int argc, char **argv)
@@ -266,6 +266,7 @@ void cmd_show_tree(struct device **dev, int argc, char **argv)
 	(void)*dev;
 	(void)argc;
 	(void)argv;
+	print_tree(*dev, NOPARENT, 0);
 }
 
 void cmd_bfs(struct device **dev, int argc, char **argv)
