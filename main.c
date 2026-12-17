@@ -11,9 +11,9 @@ int main(void)
 {
 	struct device *dev;
 	char line[MAX_LINE];
-  
+
 	hash_init();
-	
+
 	while (true) {
 		printf("$: ");
 		if (!fgets(line, MAX_LINE, stdin))

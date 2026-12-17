@@ -1,4 +1,5 @@
 #include "device.h"
+#include "graph.h"
 #include "hash.h"
 #include "tree.h"
 #include <ctype.h>
@@ -7,19 +8,18 @@
 #include <string.h>
 
 static const command_t commands[] = {
-	{"help",        cmd_help,        "help"},
-	{"add_device",  cmd_add_device,  "add_device <id> <name>"},
-	{"list_device", cmd_list_device, "list_device"},
-	{"find_device", cmd_find_device, "find_device <id>"},
-	{"set_parent",  cmd_set_parent,  "set_parent <child_id> <parent_id>"},
-	{"connect",     cmd_connect,     "connect <id1> <id2>"},
-	{"disconnect",  cmd_disconnect,  "disconnect <id1> <id2>"},
-	{"show_device", cmd_show_device, "show_device <id>"},
-	{"show_tree",   cmd_show_tree,   "show_tree"},
-	{"bfs",         cmd_bfs,         "bfs <start_id> <destination_id>"},
-	{"dfs",         cmd_dfs,         "dfs <start_id>"},
-	{"quit",        cmd_quit,        "quit"}
-};
+    {"help", cmd_help, "help"},
+    {"add_device", cmd_add_device, "add_device <id> <name>"},
+    {"list_device", cmd_list_device, "list_device"},
+    {"find_device", cmd_find_device, "find_device <id>"},
+    {"set_parent", cmd_set_parent, "set_parent <child_id> <parent_id>"},
+    {"connect", cmd_connect, "connect <id1> <id2>"},
+    {"disconnect", cmd_disconnect, "disconnect <id1> <id2>"},
+    {"show_device", cmd_show_device, "show_device <id>"},
+    {"show_tree", cmd_show_tree, "show_tree"},
+    {"bfs", cmd_bfs, "bfs <start_id> <destination_id>"},
+    {"dfs", cmd_dfs, "dfs <start_id>"},
+    {"quit", cmd_quit, "quit"}};
 
 static const size_t n_commands = sizeof commands / sizeof commands[0];
 
@@ -63,7 +63,7 @@ void run_command(struct device **dev, const char *line)
 	strcpy(name, line);
 
 	for (tok = strtok(name, " \t\n"); tok && argc < MAX_ARG;
-					  tok = strtok(NULL, " \t\n"))
+	     tok = strtok(NULL, " \t\n"))
 		argv[argc++] = tok;
 
 	if (argc == 0)
@@ -99,7 +99,7 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 
 	struct device *new_dev;
 	long id;
-	
+
 	if (argc < 3) {
 		printf("\nUsage: add_device <id> <name>\n");
 		return;
@@ -115,7 +115,7 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 		printf("WARNING: Duplicate ID's Are Not Allowed\n");
 		return;
 	}
-	
+
 	new_dev = (struct device *)malloc(sizeof(struct device));
 	if (!new_dev) {
 		perror("");
@@ -160,7 +160,7 @@ void cmd_list_device(struct device **dev, int argc, char **argv)
 		curr = curr->next;
 	}
 	printf("\n");
-	
+
 	/* printf("===HASHMAP LIST===\n"); */
 	/* hash_display_device(); */
 	/* printf("==================\n"); */
@@ -180,14 +180,14 @@ void cmd_find_device(struct device **dev, int argc, char **argv)
 		printf("\nERROR: Inavlid ID\n");
 		return;
 	}
-	
+
 	device_hash = hash_search(id);
 
-	if(!device_hash) {
+	if (!device_hash) {
 		printf("\nWARNING: %u No Such Device\n", id);
 		return;
 	}
-	
+
 	printf("Found Device\n");
 	printf("Device Name:      %s\n", device_hash->device_name);
 	printf("Device ID:        %u\n", device_hash->id);
@@ -203,7 +203,7 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 
 	(void)*dev;
 	(void)argc;
-	
+
 	/* argv[1] = child id
 	   argv[2] = parent id */
 
@@ -214,9 +214,9 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 		printf("\nERROR: No such child ID\n");
 		return;
 	}
-	
+
 	else if (parent_id < 0 ||
-		 !(parent = hash_search(parent_id))) {
+		 !(parent = hash_search((unsigned)parent_id))) {
 		printf("\nERROR: No such parent ID\n");
 		return;
 	}
@@ -230,21 +230,43 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 		printf("\nERROR: Parent is already set\n");
 		return;
 	}
-		
+
 	else if (detect_cycle(parent_id, child_id)) {
 		printf("\nERROR: Hierarchy Cycle Detected\n");
-		printf("A parent can't become a child of it's own descendent\n");
+		printf(
+		    "A parent can't become a child of it's own descendent\n");
 		return;
-	}
-	else 
-		child->parent_id = parent->id;
+	} else
+		child->parent_id = (int)parent->id;
 }
 
 void cmd_connect(struct device **dev, int argc, char **argv)
 {
 	(void)*dev;
-	(void)argc;
-	(void)argv;
+	struct graph *curr1;
+	struct graph *curr2;
+	unsigned id1;
+	unsigned id2;
+
+	if (argc < 3) {
+		printf("\nusage: set_parent <id1> <id2>\n");
+		return;
+	}
+
+	id1 = atoi(argv[1]);
+	id2 = atoi(argv[2]);
+	curr1 = hash_search(id1)->neighbor;
+	curr2 = hash_search(id2)->neighbor;
+
+	if (id1 == id2) {
+		printf("\nERROR: id1 and id2 are same\n");
+	} else if (!curr1) {
+		printf("\nERROR: id1 not found\n");
+		return;
+	} else if (!curr2) {
+		printf("\nERROR: id2 not found\n");
+		return;
+	}
 }
 
 void cmd_disconnect(struct device **dev, int argc, char **argv)

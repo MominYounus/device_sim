@@ -34,7 +34,7 @@ void hash_add_device(struct device *dev)
 	new_hash->dev_next = dev;
 	hash_table[idx] = new_hash;
 
-	printf("Successfully Added The Device at index %u...\n", idx);
+	printf("Successfully Added The Device...\n");
 }
 
 void hash_delete_device(struct device *dev)
@@ -42,6 +42,7 @@ void hash_delete_device(struct device *dev)
 	struct device *curr;
 	struct device *temp;
 	int i;
+	(void)temp;
 
 	for (i = 0; i < HASH_SIZE; ++i) {
 		curr = hash_search(dev->id);
@@ -55,6 +56,7 @@ void hash_delete_device(struct device *dev)
 				curr = curr->next;
 			else
 				curr = 0x0;
+			(void)curr;
 			free(temp);
 		}
 	}
@@ -96,7 +98,7 @@ void hash_display_device(void)
 			printf("END\n\n");
 			continue;
 		}
-		
+
 		printf("\n===================\n");
 		printf("     Hash Table %d\n", i);
 		printf("===================\n");

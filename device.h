@@ -1,15 +1,18 @@
+#include "graph.h"
+#include <stdbool.h>
+
 #ifndef DEVICE_H
 #define DEVICE_H
 #define NOPARENT -1
 #define MAX_ARG 10
 #define MAX_CHAR 100
-#include <stdbool.h>
 
 struct device {
 	unsigned id;
 	char *device_name;
 	int parent_id;
 	struct device *next;
+	struct graph *neighbor;
 };
 
 typedef void (*cmd_fn)(struct device **dev, int argc, char **argv);
