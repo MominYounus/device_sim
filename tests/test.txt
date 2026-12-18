@@ -20,4 +20,12 @@ set_parent 4 7
 list_device
 set_parent 1 0
 show_tree
+connect 1 4
+connect 1 1
+connect 2 4
+connect 1 3
+show_device 1
+show_device 2
+show_device 4
+disconnect 1 4
 quit

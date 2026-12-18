@@ -1,7 +1,7 @@
 CC      := gcc
 TARGET  := ed_net_sim
-SRC     := main.c device.c hash.c tree.c
-HDR     := device.h hash.h tree.h
+SRC     := main.c device.c hash.c tree.c graph.c error_handling.c
+HDR     := device.h hash.h tree.h graph.h error_handling.h
 RUN_ARGS ?=
 
 # ---- Compiler flags ----

@@ -2,24 +2,25 @@
 #include "graph.h"
 #include "hash.h"
 #include "tree.h"
+#include "error_handling.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static const command_t commands[] = {
-    {"help", cmd_help, "help"},
-    {"add_device", cmd_add_device, "add_device <id> <name>"},
-    {"list_device", cmd_list_device, "list_device"},
-    {"find_device", cmd_find_device, "find_device <id>"},
-    {"set_parent", cmd_set_parent, "set_parent <child_id> <parent_id>"},
-    {"connect", cmd_connect, "connect <id1> <id2>"},
-    {"disconnect", cmd_disconnect, "disconnect <id1> <id2>"},
-    {"show_device", cmd_show_device, "show_device <id>"},
-    {"show_tree", cmd_show_tree, "show_tree"},
-    {"bfs", cmd_bfs, "bfs <start_id> <destination_id>"},
-    {"dfs", cmd_dfs, "dfs <start_id>"},
-    {"quit", cmd_quit, "quit"}};
+	{"help", cmd_help, "help"},
+	{"add_device", cmd_add_device, "add_device <id> <name>"},
+	{"list_device", cmd_list_device, "list_device"},
+	{"find_device", cmd_find_device, "find_device <id>"},
+	{"set_parent", cmd_set_parent, "set_parent <child_id> <parent_id>"},
+	{"connect", cmd_connect, "connect <id1> <id2>"},
+	{"disconnect", cmd_disconnect, "disconnect <id1> <id2>"},
+	{"show_device", cmd_show_device, "show_device <id>"},
+	{"show_tree", cmd_show_tree, "show_tree"},
+	{"bfs", cmd_bfs, "bfs <start_id> <destination_id>"},
+	{"dfs", cmd_dfs, "dfs <start_id>"},
+	{"quit", cmd_quit, "quit"}};
 
 static const size_t n_commands = sizeof commands / sizeof commands[0];
 
@@ -63,7 +64,7 @@ void run_command(struct device **dev, const char *line)
 	strcpy(name, line);
 
 	for (tok = strtok(name, " \t\n"); tok && argc < MAX_ARG;
-	     tok = strtok(NULL, " \t\n"))
+					  tok = strtok(NULL, " \t\n"))
 		argv[argc++] = tok;
 
 	if (argc == 0)
@@ -234,7 +235,7 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 	else if (detect_cycle(parent_id, child_id)) {
 		printf("\nERROR: Hierarchy Cycle Detected\n");
 		printf(
-		    "A parent can't become a child of it's own descendent\n");
+		       "A parent can't become a child of it's own descendent\n");
 		return;
 	} else
 		child->parent_id = (int)parent->id;
@@ -242,45 +243,119 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 
 void cmd_connect(struct device **dev, int argc, char **argv)
 {
-	(void)*dev;
-	struct graph *curr1;
-	struct graph *curr2;
+	/* argv[0] ----> connect */
+	/* argv[1] ----> id1 */
+	/* argv[2] ----> id2 */
+
 	unsigned id1;
 	unsigned id2;
+	enum error_number ret;
+	(void)*dev;
+	(void)argc;
+
+	id1 = atoi(argv[1]);
+	id2 = atoi(argv[2]);
 
 	if (argc < 3) {
 		printf("\nusage: set_parent <id1> <id2>\n");
 		return;
-	}
-
-	id1 = atoi(argv[1]);
-	id2 = atoi(argv[2]);
-	curr1 = hash_search(id1)->neighbor;
-	curr2 = hash_search(id2)->neighbor;
-
-	if (id1 == id2) {
-		printf("\nERROR: id1 and id2 are same\n");
-	} else if (!curr1) {
-		printf("\nERROR: id1 not found\n");
+	} else if (atoi(argv[1]) < 0 || atoi(argv[2]) < 0) {
+		my_perror(NID);
 		return;
-	} else if (!curr2) {
-		printf("\nERROR: id2 not found\n");
+	} else if (id1 == id2) {
+		my_perror(SID);
 		return;
+	} else if (!hash_search(id1)) {
+		my_perror(IDNF);
+		return;
+	} else if (!hash_search(id2)) {
+		my_perror(IDNF);
+		return;
+	} else if ((ret = check_neighbor(id1, id2)) == IDEXISTS ||
+		   (ret = check_neighbor(id2, id1)) == IDEXISTS) {
+		my_perror(ret);
+		return;
+	} else {	
+		printf("Connecting %u and %u\n", id1, id2);
+		build_dev_communication(id1, id2);
+		printf("Connection Successful\n");
 	}
 }
 
 void cmd_disconnect(struct device **dev, int argc, char **argv)
 {
+	struct graph *curr_id1;
+	struct graph *curr_id2;
+	unsigned id1;
+	unsigned id2;
+	enum error_number ret;
 	(void)*dev;
-	(void)argc;
-	(void)argv;
+		
+	id1 = atoi(argv[1]);
+	id2 = atoi(argv[2]);		
+	curr_id1 = hash_search(id1)->neighbor;
+	curr_id2 = hash_search(id2)->neighbor;
+
+	if (argc < 3) {
+		printf("\nUsage: disconnect <id1> <id2>\n");
+		return;
+	} else if (atoi(argv[1]) < 0 || atoi(argv[2]) < 0) {
+		my_perror(NID);
+		return;
+	}
+	else if (id1 == id2) {
+		my_perror(SID);
+		return;
+	} else if (!hash_search(id1)) {
+		my_perror(IDNF);
+		return;
+	} else if (!hash_search(id2)) {
+		my_perror(IDNF);
+		return;
+	} else if (!curr_id1->neighbor) {
+		my_perror(NEIGHNF);
+		return;
+	} else if (!curr_id2->neighbor) {
+		my_perror(NEIGHNF);
+		return;
+	}  else if ((ret = check_neighbor(id1, id2)) == IDEXISTS ||
+		    (ret = check_neighbor(id2, id1)) == IDEXISTS) {
+		my_perror(ret);
+		return;
+	} else {
+		printf("Disconnecting %u %u\n", id1, id2);
+		if ((ret = destroy_dev_communication(id1, id2)) < 0) {
+			my_perror(ret);
+			return;
+		}
+	}
+	printf("Disconnected Successfully\n");
 }
 
 void cmd_show_device(struct device **dev, int argc, char **argv)
 {
+	unsigned id;
 	(void)*dev;
-	(void)argc;
-	(void)argv;
+
+	id = atoi(argv[argc]);
+	
+	if (argc < 2) {
+		printf("\nUsage: disconnect <id1> <id2>\n");
+		return;
+	} else if (atoi(argv[1]) < 0) {
+		my_perror(NID);
+		return;
+	} else if (!hash_search(id)) {
+		my_perror(IDNF);
+		return;
+	} else if (!hash_search(id)->neighbor) {
+		my_perror(NEIGHNF);
+		return;
+	} else {
+		printf("GRAPH LIST\n");
+		graph_list(id);
+		printf("\n");
+	}
 }
 
 void cmd_show_tree(struct device **dev, int argc, char **argv)
