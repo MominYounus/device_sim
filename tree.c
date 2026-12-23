@@ -65,7 +65,7 @@ void print_tree(struct device *dev, int parent_id, int indent)
 			if (curr->parent_id == NOPARENT)
 				printf("[%s]------>NOPARENT\n",
 				       curr->device_name);
-			else
+			else 
 				printf("[%s]\n", curr->device_name);
 
 			for (i = 0; i < indent; ++i)

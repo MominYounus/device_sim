@@ -181,11 +181,10 @@ void cmd_find_device(struct device **dev, int argc, char **argv)
 	if (atoi(argv[1]) < 0) {
 		printf("\nERROR: Inavlid ID\n");
 		return;
-	}
-
-	device_hash = hash_search(id);
-
-	if (!device_hash) {
+	} else if (!argv[1]) {
+		printf("\nUsage: find_device <id>\n");
+		return;
+	} else if (!(device_hash = hash_search(id))) {
 		printf("\nWARNING: %u No Such Device\n", id);
 		return;
 	}
@@ -215,25 +214,20 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 	if (!hash_search(child_id)) {
 		printf("\nERROR: No such child ID\n");
 		return;
-	}
-
-	else if (parent_id < 0 ||
+	} else if (!argv[1]) {
+		printf("\nUsage: set_parent <id1> <id2>\n");
+		return;
+	} else if (parent_id < 0 ||
 		 !(parent = hash_search((unsigned)parent_id))) {
 		printf("\nERROR: No such parent ID\n");
 		return;
-	}
-
-	else if ((unsigned)parent_id == child_id) {
+	} else if ((unsigned)parent_id == child_id) {
 		printf("\nERROR: Both parent ID and child ID are same\n");
 		return;
-	}
-
-	else if (parent_id == (child = hash_search(child_id))->parent_id) {
+	} else if (parent_id == (child = hash_search(child_id))->parent_id) {
 		printf("\nERROR: Parent is already set\n");
 		return;
-	}
-
-	else if (detect_cycle(parent_id, child_id)) {
+	} else if (detect_cycle(parent_id, child_id)) {
 		printf("\nERROR: Hierarchy Cycle Detected\n");
 		printf("parent can't become a child of it's"
 			"own descendent\n");
@@ -254,11 +248,14 @@ void cmd_connect(struct device **dev, int argc, char **argv)
 	(void)*dev;
 	(void)argc;
 
-	id1 = atoi(argv[1]);
-	id2 = atoi(argv[2]);
+	id1 = (unsigned)atoi(argv[1]);
+	id2 = (unsigned)atoi(argv[2]);
 
 	if (argc < 3) {
 		printf("\nusage: set_parent <id1> <id2>\n");
+		return;
+	} else if (!argv[1]) {
+		printf("\nUsage: connect <id1> <id2>\n");
 		return;
 	} else if (atoi(argv[1]) < 0 || atoi(argv[2]) < 0) {
 		my_perror(NID);
@@ -272,8 +269,7 @@ void cmd_connect(struct device **dev, int argc, char **argv)
 	} else if (!hash_search(id2)) {
 		my_perror(IDNF);
 		return;
-	} else if ((ret = check_neighbor(id1, id2)) == IDEXISTS ||
-		   (ret = check_neighbor(id2, id1)) == IDEXISTS) {
+	} else if ((ret = check_neighbor(id1, id2)) == IDEXISTS) { /* since connections are bidirectional need to check only for one */
 		my_perror(ret);
 		return;
 	} else {	
@@ -286,25 +282,23 @@ void cmd_connect(struct device **dev, int argc, char **argv)
 
 void cmd_disconnect(struct device **dev, int argc, char **argv)
 {
-	struct graph *curr_id1;
-	struct graph *curr_id2;
 	unsigned id1;
 	unsigned id2;
 	(void)*dev;
 		
-	id1 = atoi(argv[1]);
-	id2 = atoi(argv[2]);		
-	curr_id1 = hash_search(id1)->neighbor;
-	curr_id2 = hash_search(id2)->neighbor;
+	id1 = (unsigned)atoi(argv[1]);
+	id2 = (unsigned)atoi(argv[2]);		
 
 	if (argc < 3) {
+		printf("\nUsage: disconnect <id1> <id2>\n");
+		return;
+	} else if (!argv[1]) {
 		printf("\nUsage: disconnect <id1> <id2>\n");
 		return;
 	} else if (atoi(argv[1]) < 0 || atoi(argv[2]) < 0) {
 		my_perror(NID);
 		return;
-	}
-	else if (id1 == id2) {
+	}else if (id1 == id2) {
 		my_perror(SID);
 		return;
 	} else if (!hash_search(id1)) {
@@ -313,10 +307,10 @@ void cmd_disconnect(struct device **dev, int argc, char **argv)
 	} else if (!hash_search(id2)) {
 		my_perror(IDNF);
 		return;
-	} else if (!curr_id1) {
+	} else if (!hash_search(id1)->neighbor) {
 		my_perror(NEIGHNF);
 		return;
-	} else if (!curr_id2) {
+	} else if (!hash_search(id2)->neighbor) {
 		my_perror(NEIGHNF);
 		return;
 	} else {
@@ -334,9 +328,12 @@ void cmd_show_device(struct device **dev, int argc, char **argv)
 	unsigned id;
 	(void)*dev;
 
-	id = atoi(argv[1]);
+	id = (unsigned)atoi(argv[1]);
 	
 	if (argc < 2) {
+		printf("\nUsage: show_device <id>\n");
+		return;
+	} else if (!argv[1]) {
 		printf("\nUsage: show_device <id>\n");
 		return;
 	} else if (atoi(argv[1]) < 0) {

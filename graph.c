@@ -73,6 +73,11 @@ void remove_connection(unsigned id1, unsigned id2)
 	
 	curr_id = &hash_search(id1)->neighbor;
 
+	if (!*curr_id) {
+		my_perror(IDNF);
+		return;
+	}
+	
 	if ((*curr_id)->id == id2) {
 		free_id = *curr_id;
 		if ((*curr_id)->neighbor)
