@@ -1,12 +1,12 @@
-add_device 0 dev0
-add_device 1 dev1
-add_device 2 dev2
-add_device 3 dev3
-add_device 4 dev4
-add_device 5 dev5
-add_device 6 dev6
-add_device 7 dev7
-add_device 8 dev8
+add_device 0 device_0
+add_device 1 device_1  
+add_device 2 device_2  
+add_device 3 device_3  
+add_device 4 device_4  
+add_device 5 device_5  
+add_device 6 device_6  
+add_device 7 device_7  
+add_device 8 device_8  
 list_device
 set_parent 1 4
 set_parent 2 1
@@ -19,13 +19,16 @@ set_parent 1 6
 set_parent 4 7
 list_device
 set_parent 1 0
+list_device
 show_tree
 connect 1 4
 connect 1 1
 connect 2 4
+connect 4 2
 connect 1 3
 show_device 1
 show_device 2
 show_device 4
-disconnect 1 4
+disconnect 1 3
+show_device 1
 quit

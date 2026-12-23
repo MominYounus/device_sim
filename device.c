@@ -135,6 +135,7 @@ void cmd_add_device(struct device **dev, int argc, char **argv)
 	strcpy(new_dev->device_name, argv[2]);
 	new_dev->parent_id = NOPARENT;
 	new_dev->next = *dev;
+	new_dev->neighbor = NULL;
 	*dev = new_dev;
 
 	hash_add_device(new_dev);
@@ -382,6 +383,10 @@ void cmd_quit(struct device **dev, int argc, char **argv)
 	(void)argv;
 	(void)next;
 
+	/* first need to free the graph, the neighboring
+	   list each device has. */
+	free_graph(dev);
+
 	curr = *dev;
 	while (curr) {
 		next = curr;
@@ -389,10 +394,10 @@ void cmd_quit(struct device **dev, int argc, char **argv)
 		free(next->device_name);
 		free(next);
 	}
-	*dev = 0x0;
 
 	hash_free();
-
+	*dev = 0x0;
+	
 	printf("Exiting...\n");
 	exit(EXIT_SUCCESS);
 }

@@ -128,3 +128,21 @@ void graph_list(unsigned id)
 		curr = curr->neighbor;
 	}
 }
+
+void free_graph(struct device **dev)
+{
+	struct device *curr_dev;
+	struct graph *curr_grh;
+	struct graph *free_grh;
+
+	curr_dev = *dev;
+	while (curr_dev) {
+		curr_grh = curr_dev->neighbor;
+		while (curr_grh) {
+			free_grh = curr_grh;
+			curr_grh = curr_grh->neighbor;
+			free(free_grh);
+		}		
+		curr_dev = curr_dev->next;
+	}
+}

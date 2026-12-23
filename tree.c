@@ -52,7 +52,7 @@ int detect_cycle(int parent_id, unsigned child_id)
 
 void print_tree(struct device *dev, int parent_id, int indent)
 {
-	struct device *curr;
+	const struct device *curr;
 	int i;
 	curr = dev;
 
