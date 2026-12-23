@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static const command_t commands[] = {
 	{"help", cmd_help, "help"},
@@ -234,8 +235,8 @@ void cmd_set_parent(struct device **dev, int argc, char **argv)
 
 	else if (detect_cycle(parent_id, child_id)) {
 		printf("\nERROR: Hierarchy Cycle Detected\n");
-		printf(
-		       "A parent can't become a child of it's own descendent\n");
+		printf("parent can't become a child of it's"
+			"own descendent\n");
 		return;
 	} else
 		child->parent_id = (int)parent->id;
@@ -277,6 +278,7 @@ void cmd_connect(struct device **dev, int argc, char **argv)
 		return;
 	} else {	
 		printf("Connecting %u and %u\n", id1, id2);
+		sleep(1);
 		build_dev_communication(id1, id2);
 		printf("Connection Successful\n");
 	}
@@ -288,7 +290,6 @@ void cmd_disconnect(struct device **dev, int argc, char **argv)
 	struct graph *curr_id2;
 	unsigned id1;
 	unsigned id2;
-	enum error_number ret;
 	(void)*dev;
 		
 	id1 = atoi(argv[1]);
@@ -312,35 +313,31 @@ void cmd_disconnect(struct device **dev, int argc, char **argv)
 	} else if (!hash_search(id2)) {
 		my_perror(IDNF);
 		return;
-	} else if (!curr_id1->neighbor) {
+	} else if (!curr_id1) {
 		my_perror(NEIGHNF);
 		return;
-	} else if (!curr_id2->neighbor) {
+	} else if (!curr_id2) {
 		my_perror(NEIGHNF);
-		return;
-	}  else if ((ret = check_neighbor(id1, id2)) == IDEXISTS ||
-		    (ret = check_neighbor(id2, id1)) == IDEXISTS) {
-		my_perror(ret);
 		return;
 	} else {
 		printf("Disconnecting %u %u\n", id1, id2);
-		if ((ret = destroy_dev_communication(id1, id2)) < 0) {
-			my_perror(ret);
-			return;
-		}
+		sleep(1);
+		destroy_dev_communication(id1, id2);
+		printf("Disconnected Successfully\n");
 	}
-	printf("Disconnected Successfully\n");
 }
 
 void cmd_show_device(struct device **dev, int argc, char **argv)
 {
+	/* argv[0] --> show_device(command) */
+	/* argv[1] --> id */
 	unsigned id;
 	(void)*dev;
 
-	id = atoi(argv[argc]);
+	id = atoi(argv[1]);
 	
 	if (argc < 2) {
-		printf("\nUsage: disconnect <id1> <id2>\n");
+		printf("\nUsage: show_device <id>\n");
 		return;
 	} else if (atoi(argv[1]) < 0) {
 		my_perror(NID);

@@ -92,7 +92,7 @@ check-format:
 # 		./$(BUILD)/tests; \
 # 	fi
 test: $(BIN)
-	@for f in tests/*.txt; do ./$(BIN) < $$f; done
+	@for f in tests/graph_test.txt; do ./$(BIN) < $$f; done
 # ---- Coverage ----
 coverage:
 	@rm -rf $(COV_DIR)

@@ -17,9 +17,9 @@ struct error_msg {
 };
 
 static const struct error_msg errors[] = {
-	{SID, "Same IDs, Not Allowed"},
-	{IDNF, "ID Not Found"},
-	{NEIGHNF, "Neighboring Device Not Found"},
+	{SID, "Same ids, Not Allowed"},
+	{IDNF, "id Not Found"},
+	{NEIGHNF, "no neighboring device found"},
 	{NID, "id can't be negative"},
 	{IDEXISTS, "id already exists"}
 }; 

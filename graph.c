@@ -14,10 +14,10 @@
  *    |---------> [2 hub] -------> [3 sensor]
 
  * [2 hub]
- *    |--------------> [1 controller] -----> [3 sensor]
+ *    |--------------> [1 controller]
 
  * [3 sensor]
- *    |--------------> [1 controller] -----> [2 hub]
+ *    |--------------> [1 controller]
  */
 
 #include "graph.h"
@@ -44,78 +44,56 @@ struct graph *new_commuincation(unsigned id)
 void build_dev_communication(unsigned id1, unsigned id2)
 {
 	struct graph *new;
-	struct graph *curr_id1;
-	struct graph *curr_id2;
+	struct graph **curr_id1;
+	struct graph **curr_id2;
 
-	new = new_commuincation(id2);
-
-	curr_id1 = hash_search(id1)->neighbor;
+	curr_id1 = &hash_search(id1)->neighbor;
+	curr_id2 = &hash_search(id2)->neighbor;
+	
 	/* inserting list from head */
-	new->neighbor = curr_id1;
-	curr_id1 = new;
+	new = new_commuincation(id2);
+	new->neighbor = *curr_id1;
+	*curr_id1 = new;
 
-	while (curr_id1->neighbor) {
-		curr_id2 = hash_search(curr_id1->id)->neighbor;
-		new = new_commuincation(id1);
-		new->neighbor = curr_id2;
-		curr_id2 = new;
-		curr_id1 = curr_id2->neighbor;
-	}
+	new = new_commuincation(id1);
+	new->neighbor = *curr_id2;
+	*curr_id2 = new;
 }
 
-int destroy_dev_communication(unsigned id1, unsigned id2)
+void destroy_dev_communication(unsigned id1, unsigned id2)
 {
-	struct graph *curr_id1;
-	struct graph *curr_id2;
-	enum error_number ret;
-	ret = NOERR;
-
-	curr_id1 = hash_search(id1)->neighbor;
-	curr_id2 = hash_search(id2)->neighbor;
-	
-	while (curr_id1) {
-		curr_id2 = hash_search(curr_id1->id)->neighbor;
-		if ((ret = remove_id_everywhere(curr_id2->id)) < 0) {
-			goto ret_exit;
-		}
-		if ((ret = remove_id_everywhere(curr_id1->id)) < 0) {
-			goto ret_exit;
-		}
-	}
- ret_exit:
-	return ret;
+	remove_connection(id1, id2);
+	remove_connection(id2, id1);
 }
 
-int remove_id_everywhere(unsigned id)
+void remove_connection(unsigned id1, unsigned id2)
 {
-	struct graph *curr_id;
-	struct graph *del_id;
-	curr_id = hash_search(id)->neighbor;
-
-	if (curr_id->id == id) {
-		del_id = curr_id;
-		if (curr_id->neighbor)
-			curr_id = curr_id->neighbor;
-		else
-			curr_id = NULL;
-		free(del_id);
-		return NOERR;
-	}
-
-	while (curr_id->neighbor && curr_id->neighbor->id != id)
-		curr_id = curr_id->neighbor;
-
-	if (curr_id->id == id) {
-		del_id = curr_id;
-		if (curr_id->neighbor->neighbor)
-			curr_id->neighbor = curr_id->neighbor->neighbor;
-		else
-			curr_id = NULL;
-		free(del_id);
-	} else
-		return -IDNF;
+	struct graph **curr_id;
+	struct graph *free_id;
 	
-	return NOERR;
+	curr_id = &hash_search(id1)->neighbor;
+
+	if ((*curr_id)->id == id2) {
+		free_id = *curr_id;
+		if ((*curr_id)->neighbor)
+			*curr_id = (*curr_id)->neighbor;
+		else
+			*curr_id = NULL;
+		free(free_id);
+	} else {	
+		while ((*curr_id)->neighbor && (*curr_id)->neighbor->id != id2)
+			curr_id = &(*curr_id)->neighbor;
+
+		if ((*curr_id)->neighbor && (*curr_id)->neighbor->id == id2) {
+			free_id = (*curr_id)->neighbor;
+			if ((*curr_id)->neighbor->neighbor)
+				(*curr_id)->neighbor = (*curr_id)->neighbor->neighbor;
+			else
+				(*curr_id)->neighbor = NULL;
+			free(free_id);
+			(void)*curr_id; /* just avoiding noise from flycheck */
+		}
+	}
 }
 
 int check_neighbor(unsigned id1, unsigned id2)
@@ -124,10 +102,8 @@ int check_neighbor(unsigned id1, unsigned id2)
 	
 	curr = hash_search(id1)->neighbor;
 	while (curr) {
-		if (curr->id == id2) {
-			my_perror(IDEXISTS);
+		if (curr->id == id2)
 			return IDEXISTS;
-		}
 		curr = curr->neighbor;
 	}
 	return NOERR;
@@ -136,13 +112,14 @@ int check_neighbor(unsigned id1, unsigned id2)
 void graph_list(unsigned id)
 {
 	struct graph *curr;
-	char *dev_name;
+	const char *dev_name;
 
 	curr = hash_search(id)->neighbor;
 	dev_name = hash_search(id)->device_name;
 
+	printf("[%s]", dev_name);
 	while (curr) {
-		printf("%s ----> %s\n", dev_name, hash_search(curr->id)->device_name);
+		printf(" ----> %s ", hash_search(curr->id)->device_name);
 		curr = curr->neighbor;
 	}
 }
