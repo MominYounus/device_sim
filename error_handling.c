@@ -1,6 +1,6 @@
+#include "error_handling.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "error_handling.h"
 
 static const size_t err_num = sizeof errors / sizeof errors[0];
 

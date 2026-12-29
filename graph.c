@@ -22,8 +22,8 @@
 
 #include "graph.h"
 #include "device.h"
-#include "hash.h"
 #include "error_handling.h"
+#include "hash.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -49,7 +49,7 @@ void build_dev_communication(unsigned id1, unsigned id2)
 
 	curr_id1 = &hash_search(id1)->neighbor;
 	curr_id2 = &hash_search(id2)->neighbor;
-	
+
 	/* inserting list from head */
 	new = new_commuincation(id2);
 	new->neighbor = *curr_id1;
@@ -70,14 +70,14 @@ void remove_connection(unsigned id1, unsigned id2)
 {
 	struct graph **curr_id;
 	struct graph *free_id;
-	
+
 	curr_id = &hash_search(id1)->neighbor;
 
 	if (!*curr_id) {
 		my_perror(IDNF);
 		return;
 	}
-	
+
 	if ((*curr_id)->id == id2) {
 		free_id = *curr_id;
 		if ((*curr_id)->neighbor)
@@ -85,14 +85,15 @@ void remove_connection(unsigned id1, unsigned id2)
 		else
 			*curr_id = NULL;
 		free(free_id);
-	} else {	
+	} else {
 		while ((*curr_id)->neighbor && (*curr_id)->neighbor->id != id2)
 			curr_id = &(*curr_id)->neighbor;
 
 		if ((*curr_id)->neighbor && (*curr_id)->neighbor->id == id2) {
 			free_id = (*curr_id)->neighbor;
 			if ((*curr_id)->neighbor->neighbor)
-				(*curr_id)->neighbor = (*curr_id)->neighbor->neighbor;
+				(*curr_id)->neighbor =
+				    (*curr_id)->neighbor->neighbor;
 			else
 				(*curr_id)->neighbor = NULL;
 			free(free_id);
@@ -104,7 +105,7 @@ void remove_connection(unsigned id1, unsigned id2)
 int check_neighbor(unsigned id1, unsigned id2)
 {
 	const struct graph *curr;
-	
+
 	curr = hash_search(id1)->neighbor;
 	while (curr) {
 		if (curr->id == id2)
@@ -142,7 +143,7 @@ void free_graph(struct device **dev)
 			free_grh = curr_grh;
 			curr_grh = curr_grh->neighbor;
 			free(free_grh);
-		}		
+		}
 		curr_dev = curr_dev->next;
 	}
 }

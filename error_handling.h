@@ -8,7 +8,10 @@ enum error_number {
 	IDNF,
 	NEIGHNF,
 	NID,
-	IDEXISTS
+	IDEXISTS,
+	PRTSET,
+	DUPID,
+	HICYC
 };
 
 struct error_msg {
@@ -17,12 +20,15 @@ struct error_msg {
 };
 
 static const struct error_msg errors[] = {
-	{SID, "Same ids, Not Allowed"},
+	{SID, "\nERROR: same ids, Not Allowed"},
 	{IDNF, "id Not Found"},
 	{NEIGHNF, "no neighboring device found"},
-	{NID, "id can't be negative"},
-	{IDEXISTS, "id already exists"}
-}; 
+	{NID, "\nERROR: id can't be negative"},
+	{IDEXISTS, "id already exists"},
+	{PRTSET, "\nERROR: parent is already set"},
+	{DUPID, "\nERROR: duplicate id, not allowed"},
+	{HICYC, "\nERROR: hierarchy cycle detected"}
+};
 
 void my_perror(enum error_number error_num);
 

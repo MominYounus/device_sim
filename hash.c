@@ -1,5 +1,6 @@
 #include "hash.h"
 #include "device.h"
+#include "error_handling.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -47,7 +48,7 @@ void hash_delete_device(struct device *dev)
 	for (i = 0; i < HASH_SIZE; ++i) {
 		curr = hash_search(dev->id);
 		if (!curr) {
-			printf("ERROR: No Device Found\n");
+			my_perror(IDNF);
 			return;
 		}
 		if (curr->id == dev->id) {
